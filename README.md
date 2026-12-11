@@ -3,7 +3,7 @@
 料理の写真から、含まれる砂糖の量を**スティックシュガーの本数**で見せるアプリです。
 食べる前に、見えない砂糖に立ち止まるきっかけを作ります。叱るのではなく、驚きを伝えることを大切にしています。
 
-**公開URL：** https://d1s2ak8pde13bt.cloudfront.net/
+**公開URL：** https://sugar.mori-apuri.com/
 
 ## 主な機能
 
@@ -29,7 +29,7 @@ window.SUGAR_CONFIG = { apiUrl: 'https://...' };
 ## 構成（AWS）
 
 ```
-ブラウザ ──▶ CloudFront ──(OAC)──▶ S3（画面のファイル・非公開）
+ブラウザ ──▶ Route 53（sugar.mori-apuri.com）──▶ CloudFront ──(OAC)──▶ S3（画面のファイル・非公開）
    │
    └──▶ Lambda 関数URL ──▶ Anthropic API（Claude Haiku 5.5）
              │  ├─▶ SSM Parameter Store（APIキー）
@@ -40,6 +40,8 @@ window.SUGAR_CONFIG = { apiUrl: 'https://...' };
 | サービス | 役割 |
 |---|---|
 | **S3** | 画面のファイルを置く。直接は公開しない |
+| **Route 53** | 独自ドメイン mori-apuri.com の登録とDNS |
+| **ACM** | HTTPS用の証明書（自動更新） |
 | **CloudFront** | 配信とHTTPS。S3へはOAC（オリジンアクセスコントロール）でアクセスする |
 | **Lambda**（Node.js 22 / arm64） | API本体。`POST /estimate` で写真から砂糖の量を推定し、`POST /hit` で閲覧数を数える |
 | **DynamoDB** | 利用回数と閲覧数のカウンター（TTLつき）。IPアドレスはソルト付きハッシュにして保存する |
